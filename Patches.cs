@@ -371,7 +371,7 @@ internal static class Patches
             foreach (var station in stationList)
             {
                 if (station.Ammo <= 0 || station.Cargo) continue;
-                var ot = CombatAI.AnalyzeTarget(station, searcher, tracking, 0f, range, 100f);
+                var ot = CombatAI.AnalyzeTarget(station, searcher, tracking, out _, 0f, range, 100f);
                 if (ot.opportunity > bestOpportunity)
                 {
                     bestOpportunity = ot.opportunity;
@@ -379,7 +379,7 @@ internal static class Patches
                 }
             }
             if (best != null)
-                __result = new CombatAI.TargetSearchResults(player, best, bestOpportunity, __result.outOfAmmo);
+                __result = new CombatAI.TargetSearchResults(player, best, bestOpportunity, __result.outOfAmmo, waitingForAlliedAttacks: false);
         }
         catch (Exception ex)
         {

@@ -27,7 +27,7 @@ internal static class Breakups
         Patches.Patch(harmony, "breakups: no physics switch around the intro cut",
             AccessTools.Method(typeof(Aircraft), "CheckPhysicsLod"), prefix: nameof(CheckPhysicsLodPrefix), owner: typeof(Breakups));
         Patches.Patch(harmony, "breakups: log lost parts",
-            AccessTools.Method(typeof(UnitPart), nameof(UnitPart.Detach)), prefix: nameof(DetachPrefix), owner: typeof(Breakups));
+            AccessTools.Method(typeof(UnitPart), nameof(UnitPart.Break)), prefix: nameof(DetachPrefix), owner: typeof(Breakups)); // 0.35 renamed Detach to Break
     }
 
     /// <summary>Called every frame: holds the freeze while the camera is away and 3 s after it is back.</summary>

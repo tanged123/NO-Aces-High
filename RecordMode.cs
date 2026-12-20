@@ -707,8 +707,8 @@ internal static class RecordMode
             if (p.StandardLoadouts == null) continue;
             foreach (var sl in p.StandardLoadouts)
             {
-                if (sl?.loadout?.weapons == null) continue;
-                var parts = sl.loadout.weapons.Where(w => w?.info != null).GroupBy(w => w.info)
+                if (sl?.loadout?.Weapons() == null) continue;
+                var parts = sl.loadout.Weapons().Where(w => w?.info != null).GroupBy(w => w.info)
                     .Select(g => $"{g.Key.weaponName} x{g.Sum(w => Mathf.Max(1, w.ammo))} [{R(g.Key.effectiveness)}" +
                                  $"{(g.Key.bomb ? ", bomb" : "")}{(g.Key.missile ? ", missile" : "")}{(g.Key.gun ? ", gun" : "")}" +
                                  $"{(g.Key.nuclear ? ", NUCLEAR" : "")}, range {g.Key.targetRequirements.maxRange / 1000f:0.#} km" +
@@ -1243,6 +1243,9 @@ internal static class RecordMode
         public override void LeaveState(CameraStateManager cam) { }
 
         public override void FixedUpdateState(CameraStateManager cam) { }
+
+        // 0.35: "Switch View" now calls this on the current state; these director cameras ignore it.
+        public override void ChangeState(CameraStateManager cam) { }
 
         /// <summary>-noahCam two (default) | ace (chase behind the ace's flight path) | victim (behind the bandit, on the ace).</summary>
         internal static readonly string Mode = Arg("-noahCam", "two").ToLowerInvariant();

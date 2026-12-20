@@ -525,13 +525,13 @@ internal static class AceSpawner
         // The best air-to-air loadouts: scored on real air-to-air missiles (the game rates bombs above zero
         // against air too, so "any anti-air" let strike loadouts through), then any within 85% of the best.
         // Never a nuclear loadout, whoever chose the jet.
-        usable = usable.Where(s => !s.loadout.weapons.Any(w => w?.info != null && w.info.nuclear)).ToList();
+        usable = usable.Where(s => !s.loadout.Weapons().Any(w => w?.info != null && w.info.nuclear)).ToList();
         // Attack roles: the loadouts that suit the role best (any within 85% of the best).
         if (role != AceRole.Fighter && role != AceRole.Escort && usable.Count > 0)
         {
             // Only loadouts with at least one weapon for the role itself: a close-support jet with nothing but
             // anti-radar missiles would count itself out of weapons and go home at once.
-            var forRole = usable.Where(s => s.loadout.weapons.Any(w => w?.info != null && Roles.Serves(w.info, role))).ToList();
+            var forRole = usable.Where(s => s.loadout.Weapons().Any(w => w?.info != null && Roles.Serves(w.info, role))).ToList();
             float bestRole = forRole.Count > 0 ? forRole.Max(s => Roles.Score(s.loadout, role, armour)) : 0f;
             if (bestRole > 1f)
             {
@@ -587,7 +587,7 @@ internal static class AceSpawner
     private static float AirToAirScore(Loadout loadout)
     {
         float score = 0f;
-        foreach (var w in loadout.weapons)
+        foreach (var w in loadout.Weapons())
         {
             if (w?.info == null) continue;
             int n = Mathf.Max(1, w.ammo);
@@ -598,7 +598,7 @@ internal static class AceSpawner
     }
 
     private static bool LoadoutAllowed(AircraftDefinition airframe, Loadout loadout) =>
-        loadout.weapons.All(w => w == null || AirframeChecklist.IsWeaponAllowed(airframe, w));
+        loadout.Weapons().All(w => w == null || AirframeChecklist.IsWeaponAllowed(airframe, w));
 
     private static Loadout BuildLoadout(AircraftDefinition airframe, WeaponManager wm, AceRole role = AceRole.Fighter)
     {
@@ -610,17 +610,17 @@ internal static class AceSpawner
                 .ToList();
             // An attacker fills what it can with weapons for its role, the rest with air-to-air for itself.
             var forRole = role is AceRole.Fighter or AceRole.Escort ? new List<WeaponMount>() : options.Where(w => Roles.Serves(w.info, role)).ToList();
-            if (forRole.Count > 0) { loadout.weapons.Add(forRole[Random.Range(0, forRole.Count)]); continue; }
+            if (forRole.Count > 0) { loadout.AddWeapon(forRole[Random.Range(0, forRole.Count)]); continue; }
             var aa = options.Where(w => IsAirToAirMissile(w.info)).ToList();
             if (aa.Count == 0) aa = options.Where(w => w.info.gun || w.info.effectiveness.antiAir >= 0.5f).ToList();
             var pool = aa.Count > 0 ? aa : options;
-            loadout.weapons.Add(pool.Count > 0 ? pool[Random.Range(0, pool.Count)] : null);
+            loadout.AddWeapon(pool.Count > 0 ? pool[Random.Range(0, pool.Count)] : null);
         }
         // Clear sets that the chosen mounts block (e.g. a centreline tank over two inner pylons).
         for (int i = 0; i < wm.hardpointSets.Length; i++)
         {
-            if (loadout.weapons[i] != null && wm.hardpointSets[i].BlockedByOtherHardpoint(loadout))
-                loadout.weapons[i] = null;
+            if (loadout.Weapons()[i] != null && wm.hardpointSets[i].BlockedByOtherHardpoint(loadout))
+                loadout.SetWeapon(i, null);
         }
         return loadout;
     }

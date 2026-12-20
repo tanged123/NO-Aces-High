@@ -493,6 +493,9 @@ internal static class FlightTest
 
         public override void FixedUpdateState(CameraStateManager cam) { }
 
+        // 0.35: "Switch View" now calls this on the current state; these director cameras ignore it.
+        public override void ChangeState(CameraStateManager cam) { }
+
         public override void UpdateState(CameraStateManager cam)
         {
             cam.cameraPivot.localPosition = new GlobalPosition(16000f, 12000f, 16000f).AsVector3();

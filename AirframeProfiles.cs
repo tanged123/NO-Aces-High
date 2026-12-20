@@ -123,7 +123,9 @@ internal static class AirframeProfiles
             GLimit = ps?.aircraftGLimit ?? 9f,
             Vectoring = AirframeChecklist.HasThrustVectoring(d),
             AntiAir = d.roleIdentity.antiAir,
-            RelaxedStability = a.GetComponentInChildren<RelaxedStabilityController>(true) != null,
+            // 0.35 removed RelaxedStabilityController (the canard pitch filter), so no airframe has it; the survey's
+            // Departs flag still catches a jet that runs away past its AoA limit.
+            RelaxedStability = false,
         };
         try
         {
