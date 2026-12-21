@@ -226,6 +226,9 @@ internal static class LiveryProbe
 
         public override void FixedUpdateState(CameraStateManager cam) { }
 
+        // 0.35: "Switch View" now calls this on the current state; these director cameras ignore it.
+        public override void ChangeState(CameraStateManager cam) { }
+
         public override void UpdateState(CameraStateManager cam)
         {
             if (Target == null) return;

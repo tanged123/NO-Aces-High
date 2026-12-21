@@ -131,23 +131,23 @@ internal static class Loadouts
             else problems?.Add($"base \"{spec.Base}\" is not a loadout of the {a.unitName}");
         }
         for (int i = 0; i < sets.Length; i++)
-            loadout.weapons.Add(start != null && i < start.weapons.Count ? start.weapons[i] : start == null ? BestAirToAir(a, sets[i]) : null);
+            loadout.AddWeapon(start != null && i < start.Weapons().Count ? start.Weapons()[i] : start == null ? BestAirToAir(a, sets[i]) : null);
         foreach (var pair in spec.Stations ?? new Dictionary<string, string>())
         {
             int i = FindStation(sets, pair.Key);
             if (i < 0) { problems?.Add($"the {a.unitName} has no station \"{pair.Key}\" (it has {string.Join(", ", sets.Select((x, i) => StationName(sets, i)))})"); continue; }
-            if (string.IsNullOrWhiteSpace(pair.Value) || pair.Value.Trim().Equals("empty", StringComparison.OrdinalIgnoreCase)) { loadout.weapons[i] = null; continue; }
+            if (string.IsNullOrWhiteSpace(pair.Value) || pair.Value.Trim().Equals("empty", StringComparison.OrdinalIgnoreCase)) { loadout.SetWeapon(i, null); continue; }
             var w = FindWeapon(sets[i], pair.Value, out _);
             if (w == null) { problems?.Add($"station \"{StationName(sets, i)}\" of the {a.unitName} cannot carry \"{pair.Value}\" (it can carry {string.Join(", ", sets[i].weaponOptions.Where(x => x != null).Select(WeaponName))})"); continue; }
-            loadout.weapons[i] = w;
+            loadout.SetWeapon(i, w);
         }
         if (spec.Fuel.HasValue) fuel = Mathf.Clamp01(spec.Fuel.Value);
         // Clear stations the chosen mounts block (a centreline tank over two inner pylons, say).
         for (int i = 0; i < sets.Length; i++)
-            if (loadout.weapons[i] != null && sets[i].BlockedByOtherHardpoint(loadout))
+            if (loadout.Weapons()[i] != null && sets[i].BlockedByOtherHardpoint(loadout))
             {
                 problems?.Add($"station \"{StationName(sets, i)}\" is blocked by another station's weapon, so it is left empty");
-                loadout.weapons[i] = null;
+                loadout.SetWeapon(i, null);
             }
         return loadout;
     }
@@ -217,7 +217,7 @@ internal static class Loadouts
         var sets = Stations(a);
         var spec = new LoadoutSpec { Name = name, Fuel = (float)Math.Round(fuel, 2) };
         for (int i = 0; i < sets.Length; i++)
-            spec.Stations[StationName(sets, i)] = WeaponName(i < loadout.weapons.Count ? loadout.weapons[i] : null);
+            spec.Stations[StationName(sets, i)] = WeaponName(i < loadout.Weapons().Count ? loadout.Weapons()[i] : null);
         return spec;
     }
 
@@ -258,7 +258,7 @@ internal static class Loadouts
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label($"<b>{s.Name}</b>  fuel {s.FuelRatio:P0}: " + string.Join(" · ", sets.Select((set, i) =>
-                $"{StationName(sets, i)}: {WeaponName(i < s.loadout.weapons.Count ? s.loadout.weapons[i] : null)}")), Rich);
+                $"{StationName(sets, i)}: {WeaponName(i < s.loadout.Weapons().Count ? s.loadout.Weapons()[i] : null)}")), Rich);
             if (GUILayout.Button("Copy to my presets", GUILayout.Width(140)))
             {
                 var spec = ToSpec(a, s.loadout, s.Name + " (mine)", s.FuelRatio);
